@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}Problem {{ problem.id }} - Socrates{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh if problem is running
+    {% if problem.status == 'running' or problem.status == 'pending' %}
+    setTimeout(function() {
+        location.reload();
+    }, 5000); // Refresh every 5 seconds
+    {% endif %}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2>
+            <span class="badge bg-secondary">{{ problem.domain }}</span>
+            Problem Details
+        </h2>
+        <small class="text-muted">ID: {{ problem.id }}</small>
+    </div>
+    <div>
+        <span class="badge status-{{ problem.status }} fs-5">{{ problem.get_status_display }}</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Problem Description -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Problem Description</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ problem.description }}</p>
+                {% if problem.constraints %}
+                    <hr>
+                    <h6>Constraints:</h6>
+                    <p class="mb-0">{{ problem.constraints }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Solution Rounds -->
+        {% if rounds %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat"></i> Solution Rounds ({{ rounds.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% for round in rounds %}
+                <div class="mb-4 {% if not forloop.last %}border-bottom pb-4{% endif %}">
+                    <h6 class="text-primary">Round {{ round.round_number }}</h6>
+                    
+                    <div class="mb-3">
+                        <strong><i class="bi bi-lightbulb text-warning"></i> Solver:</strong>
+                        <div class="mt-2">
+                            <strong>Reasoning:</strong>
+                            <pre class="mt-1">{{ round.solver_reasoning }}</pre>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Answer:</strong>
+                            <pre class="mt-1">{{ round.solver_answer }}</pre>
+                        </div>
+                        {% if round.solver_code %}
+                        <div class="mt-2">
+                            <strong>Code:</strong>
+                            <pre class="code-block mt-1">{{ round.solver_code }}</pre>
+                        </div>
+                        {% endif %}
+                        {% if round.solver_response_time %}
+                        <small class="text-muted">Response time: {{ round.solver_response_time|floatformat:2 }}s</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <strong><i class="bi bi-search text-info"></i> Critic:</strong>
+                        <div class="mt-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>
+                                    {% if round.critic_approved %}
+                                        <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </span>
+                                <span class="badge bg-secondary">Confidence: {{ round.critic_confidence|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Feedback:</strong>
+                            <pre class="mt-1">{{ round.critic_feedback }}</pre>
+                        </div>
+                        {% if round.critic_issues %}
+                        <div class="mt-2">
+                            <strong>Issues Found:</strong>
+                            <ul class="mt-1">
+                                {% for issue in round.critic_issues %}
+                                <li>{{ issue }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        {% if round.critic_response_time %}
+                        <small class="text-muted">Response time: {{ round.critic_response_time|floatformat:2 }}s</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Final Solution -->
+        {% if solution %}
+        <div class="card mb-3 border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Final Solution</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Answer:</strong>
+                    <pre class="mt-1">{{ solution.final_answer }}</pre>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Reasoning:</strong>
+                    <pre class="mt-1">{{ solution.final_reasoning }}</pre>
+                </div>
+                
+                {% if solution.final_code %}
+                <div class="mb-3">
+                    <strong>Code:</strong>
+                    <pre class="code-block mt-1">{{ solution.final_code }}</pre>
+                </div>
+                {% endif %}
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <span class="badge bg-primary">Confidence: {{ solution.confidence_score|floatformat:2 }}</span>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="badge bg-secondary">Rounds: {{ solution.rounds_taken }}</span>
+                    </div>
+                </div>
+                
+                {% if solution.referee_summary %}
+                <hr class="my-3">
+                <h6><i class="bi bi-check-circle text-success"></i> Referee Validation</h6>
+                
+                <div class="mb-2">
+                    <strong>Summary:</strong>
+                    <p class="mt-1">{{ solution.referee_summary }}</p>
+                </div>
+                
+                {% if solution.referee_validation_notes %}
+                <div class="mb-2">
+                    <strong>Validation Notes:</strong>
+                    <p class="mt-1">{{ solution.referee_validation_notes }}</p>
+                </div>
+                {% endif %}
+                
+                {% if solution.referee_limitations %}
+                <div class="mb-2">
+                    <strong>Limitations & Risks:</strong>
+                    <p class="mt-1">{{ solution.referee_limitations }}</p>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if problem.status == 'failed' and problem.error_message %}
+        <div class="alert alert-danger">
+            <h6><i class="bi bi-exclamation-triangle"></i> Error</h6>
+            <pre class="mb-0">{{ problem.error_message }}</pre>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Configuration -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-gear"></i> Configuration</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Solver:</dt>
+                    <dd class="col-sm-6">{{ problem.solver_provider }}</dd>
+                    
+                    <dt class="col-sm-6">Critic:</dt>
+                    <dd class="col-sm-6">{{ problem.critic_provider }}</dd>
+                    
+                    <dt class="col-sm-6">Referee:</dt>
+                    <dd class="col-sm-6">{{ problem.referee_provider }}</dd>
+                    
+                    <dt class="col-sm-6">Use Referee:</dt>
+                    <dd class="col-sm-6">{% if problem.use_referee %}Yes{% else %}No{% endif %}</dd>
+                    
+                    <dt class="col-sm-6">Max Rounds:</dt>
+                    <dd class="col-sm-6">{{ problem.max_rounds }}</dd>
+                    
+                    <dt class="col-sm-6">Min Confidence:</dt>
+                    <dd class="col-sm-6">{{ problem.min_confidence }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Timeline</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Created:</dt>
+                    <dd class="col-sm-7">{{ problem.created_at|date:"M d, Y H:i" }}</dd>
+                    
+                    {% if problem.started_at %}
+                    <dt class="col-sm-5">Started:</dt>
+                    <dd class="col-sm-7">{{ problem.started_at|date:"M d, Y H:i" }}</dd>
+                    {% endif %}
+                    
+                    {% if problem.completed_at %}
+                    <dt class="col-sm-5">Completed:</dt>
+                    <dd class="col-sm-7">{{ problem.completed_at|date:"M d, Y H:i" }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-tools"></i> Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if problem.status == 'failed' or problem.status == 'completed' %}
+                    <a href="{% url 'web:problem_retry' problem.id %}" class="btn btn-warning">
+                        <i class="bi bi-arrow-clockwise"></i> Retry
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'web:problem_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-list-ul"></i> Back to List
+                    </a>
+                    <a href="{% url 'web:problem_delete' problem.id %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs -->
+        {% if logs %}
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-journal-text"></i> Execution Logs</h6>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% for log in logs %}
+                <div class="mb-2 pb-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div class="d-flex justify-content-between">
+                        <span class="badge 
+                            {% if log.level == 'error' %}bg-danger
+                            {% elif log.level == 'warning' %}bg-warning text-dark
+                            {% elif log.level == 'info' %}bg-info
+                            {% else %}bg-secondary{% endif %}">
+                            {{ log.level|upper }}
+                        </span>
+                        <small class="text-muted">{{ log.timestamp|date:"H:i:s" }}</small>
+                    </div>
+                    <small class="d-block mt-1">{{ log.message }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

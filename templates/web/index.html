@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <h1 class="display-4 mb-3">
+            <i class="bi bi-mortarboard-fill text-primary"></i>
+            Socrates
+        </h1>
+        <p class="lead text-muted">Adversarial LLM Framework for Complex Problem Solving</p>
+        <p>Solver + Critic + Referee working together to solve your hardest problems</p>
+        <a href="{% url 'web:problem_create' %}" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-plus-circle"></i> Create New Problem
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="display-6 text-primary">{{ stats.total_problems }}</h2>
+                <p class="text-muted">Total Problems</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="display-6 text-success">{{ stats.completed }}</h2>
+                <p class="text-muted">Completed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="display-6 text-warning">{{ stats.running }}</h2>
+                <p class="text-muted">Running</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="display-6 text-danger">{{ stats.failed }}</h2>
+                <p class="text-muted">Failed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-3">Recent Problems</h3>
+        {% if recent_problems %}
+            <div class="list-group">
+                {% for problem in recent_problems %}
+                    <a href="{% url 'web:problem_detail' problem.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">
+                                    <span class="badge bg-secondary">{{ problem.domain }}</span>
+                                    {{ problem.description|truncatewords:15 }}
+                                </h5>
+                                <small class="text-muted">Created: {{ problem.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <span class="badge status-{{ problem.status }}">{{ problem.get_status_display }}</span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                No problems yet. <a href="{% url 'web:problem_create' %}">Create your first problem!</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-lightbulb text-warning"></i> Solver</h5>
+                <p class="card-text">Proposes structured solutions with reasoning and tool calls.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-search text-info"></i> Critic</h5>
+                <p class="card-text">Evaluates logic, tools, and assumptions; demands revisions.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-check-circle text-success"></i> Referee</h5>
+                <p class="card-text">Produces final validated report with confidence assessment.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

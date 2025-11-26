@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Problems - Socrates{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-ul"></i> All Problems</h2>
+    <a href="{% url 'web:problem_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> New Problem
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="running" {% if request.GET.status == 'running' %}selected{% endif %}>Running</option>
+                    <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="failed" {% if request.GET.status == 'failed' %}selected{% endif %}>Failed</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Domain</label>
+                <select name="domain" class="form-select">
+                    <option value="">All</option>
+                    <option value="math" {% if request.GET.domain == 'math' %}selected{% endif %}>Math</option>
+                    <option value="physics" {% if request.GET.domain == 'physics' %}selected{% endif %}>Physics</option>
+                    <option value="code" {% if request.GET.domain == 'code' %}selected{% endif %}>Code</option>
+                    <option value="logic" {% if request.GET.domain == 'logic' %}selected{% endif %}>Logic</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary me-2">Filter</button>
+                <a href="{% url 'web:problem_list' %}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if problems %}
+    <div class="list-group mb-3">
+        {% for problem in problems %}
+            <a href="{% url 'web:problem_detail' problem.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-secondary me-2">{{ problem.domain }}</span>
+                            <span class="badge status-{{ problem.status }}">{{ problem.get_status_display }}</span>
+                        </div>
+                        <h5 class="mb-1">{{ problem.description|truncatewords:20 }}</h5>
+                        <small class="text-muted">
+                            Created: {{ problem.created_at|date:"M d, Y H:i" }}
+                            {% if problem.completed_at %}
+                            | Completed: {{ problem.completed_at|date:"M d, Y H:i" }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted d-block">Solver: {{ problem.solver_provider }}</small>
+                        <small class="text-muted d-block">Critic: {{ problem.critic_provider }}</small>
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="alert alert-info">
+        No problems found. <a href="{% url 'web:problem_create' %}">Create one now!</a>
+    </div>
+{% endif %}
+{% endblock %}
